@@ -193,6 +193,11 @@ Catch {
                 #Vision record for Paylocity ID wasn't found, so look for email address
                 Write-Output "Getting Vision information using email..."
                 $VantagePointEmployee = Get-VantagePointEmployee -BaseURL $BaseURL -token $VPAccessToken -Email $PaylocityEmployee.workemail
+
+                # if email already exists, the email is probably already assigned to another employee. This will flag it for later.
+                if ($VantagePointEmployee.Employee.length -gt 1) {
+                        $DuplicateEmail = $True
+                    }
         }
 
     #Load the current Employee into the NewVantagePointEmployee object or create one if there's no current employee record
@@ -274,6 +279,15 @@ Catch {
                 $StatusMessage += "Error: Email for new employee matches email for prior employee"
                 $UpdateFlag = $False
         }            
+
+        #Check that a duplicate email was not found
+        if ($DuplicateEmail -and $PaylocityEmployee.workemail.length -gt 1) {
+
+                Write-Output "Email conflict!"
+                Write-output "New Employee ID: $($PaylocityEmployee.PaylocityID)   Email: $($PaylocityEmployee.workemail)"
+                $StatusMessage += "Error: Email for new employee matches email for prior employee. Nothing is added or updated"
+                $UpdateFlag = $False           
+        }
 
 <#################################################################################
 
