@@ -192,9 +192,12 @@ Catch {
         if ($VantagePointEmployee.Employee.length -eq 0) {
                 #Vision record for Paylocity ID wasn't found, so look for email address
                 Write-Output "Getting Vision information using email..."
+                write-output "Searching for Email: $($PaylocityEmployee.workemail)"
+
                 $VantagePointEmployee = Get-VantagePointEmployee -BaseURL $BaseURL -token $VPAccessToken -Email $PaylocityEmployee.workemail
 
                 # if email already exists, the email is probably already assigned to another employee. This will flag it for later.
+                
                 if ($VantagePointEmployee.Employee.length -gt 1) {
                         $DuplicateEmail = $True
                     }
